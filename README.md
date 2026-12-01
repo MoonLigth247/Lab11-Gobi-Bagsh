@@ -31,7 +31,6 @@ Default locale: en_US, platform encoding: UTF-8
 OS name: "linux", version: "6.12.117+deb13-amd64", arch: "amd64", family: "unix"
 
 
-
 ## 1. Эхний хэмжилт ба зөрүүний тайлбар
 
 ### JaCoCo (Line Coverage)
@@ -46,27 +45,41 @@ OS name: "linux", version: "6.12.117+deb13-amd64", arch: "amd64", family: "unix"
 - Гаралтын файл: `results/pit-start.txt`
 
 ### Зөрүүний тайлбар
-Line coverage 100% байсан ч mutation coverage ердөө **27%** байсан нь тестийн багцын assertion-ууд хэт сул байгааг харуулж байна. Анхны тестүүд нь зөвхөн `assertNotNull`, `assertTrue(муж)` зэрэг сул шалгалтууд хийсэн тул кодын мөрүүд гүйцэтгэгдэж байгаа ч, мутацилагдсан (өөрчлөгдсөн) кодын буруу зан төлөвийг илрүүлж чадахгүй байна. Хамралт (coverage) нь зөвхөн "код гүйцэтгэгдсэн эсэх"-ийг хэмждэг бол, mutation score нь "тестүүд алдааг илрүүлж чадах эсэх"-ийг хэмждэг.
+Line coverage 100% байсан ч mutation coverage ердөө **27%** байсан нь тестийн багцын assertion-ууд хэт сул байгааг харуулж байна. Анхны тестүүд нь зөвхөн `assertNotNull`, `assertTrue(муж)` зэрэг сул шалгалтууд хийсэн тул кодын мөрүүд гүйцэтгэгдэж байгаа ч, мутацилагдсан кодын буруу зан төлөвийг илрүүлж чадахгүй байна.
 
-
+---
 
 ## 2. Хэсэг A: Амьд үлдсэн (SURVIVED) мутантуудын ангилал
 
-`pit-start.txt` файлын дагуу анхны хэмжилтэд 46 мутант амьд үлдсэн. Гол мутацийн төрлүүдийг доорх хүснэгтээр ангилав.
+`results/pit-start.txt` файлын дагуу анхны хэмжилтэд **46 мутант** амьд үлдсэн. PIT тайланд SURVIVED гэж тэмдэглэгдсэн мутантуудыг мөр, мутацийн төрлөөр нь дараах байдлаар ангилав (нийт 46):
 
-| Мөр | Мутаци (PIT-ийн тайлбар) | Ангилал | Арга хэмжээ |
+| Мөр | Мутацийн төрөл (PIT mutator) | Ангилал | Арга хэмжээ |
 | :--- | :--- | :--- | :--- |
-| 26, 27, 28, 29 | `changed conditional boundary` (>= → >) | Тест дутуу | 90/89.99, 80/79.99, 70/69.99, 60/59.99 зааг утгын тестүүд нэмнэ |
-| 35 | `replaced return value` ("A" → "B" эсвэл хоосон) | Тест дутуу | `assertEquals("A", ...)` ашиглан яг утгыг шалгана |
-| 36, 37, 38, 39 | `replaced primitive return value` (4, 3, 2, 1 → 0) | Тест дутуу | gpa-ийн switch бүрийн хувьд `assertEquals(4.0, ...)` гэх мэт яг утга шалгана |
-| 50 | `removed conditional - replaced equality check with false` | Тест дутуу | `gpa=0`, `gpa=4`, `credits=0` зэрэг оролтын хязгаарын тест нэмнэ |
-| 51, 52 | `changed conditional boundary` (>= → >) | Тест дутуу | scholarship-ийн 3.8/15, 3.4/12, 3.0 зааг утгуудыг шалгана |
-| 53 | `replaced int return value` (100 → 0) | Тест дутуу | `assertEquals(100, calc.scholarship(3.8, 15, false))` нэмнэ |
-| 54 | `removed call to hasViolation` | Тест дутуу | `hasViolation=true` үед 0 буцаахыг шалгана |
+| 20 | `ConditionalsBoundaryMutator` (score < 0 → score <= 0) | Тест дутуу | `letterGrade(-0.01)` болон `letterGrade(-1)` зааг тест нэмнэ |
+| 20 | `RemoveConditionalMutator_EQUAL_IF` (score < 0 бүхэлдээ хасагдах) | Тест дутуу | Сөрөг онооны тест нэмнэ |
+| 23 | `ConditionalsBoundaryMutator` (score >= 90 → score > 90) | Тест дутуу | `letterGrade(90)` → "A" гэж шалгана |
+| 24 | `ConditionalsBoundaryMutator` (score >= 80 → score > 80) | Тест дутуу | `letterGrade(80)` → "B" гэж шалгана |
+| 25 | `ConditionalsBoundaryMutator` (score >= 70 → score > 70) | Тест дутуу | `letterGrade(70)` → "C" гэж шалгана |
+| 26 | `ConditionalsBoundaryMutator` (score >= 60 → score > 60) | Тест дутуу | `letterGrade(60)` → "D" гэж шалгана |
+| 27 | `RemoveConditionalMutator_ORDER_IF` (score >= 60 салаа хасагдах) | Тест дутуу | `letterGrade(60)` → "D" гэж шалгана |
+| 36 | `EmptyObjectReturnValsMutator` (return "A" → return "") | Тест дутуу | `assertEquals("A", ...)` яг утга шалгана |
+| 38 | `PrimitiveReturnsMutator` (return 4 → return 0) | Тест дутуу | `assertEquals(4.0, gpa({95}), ...)` |
+| 40 | `PrimitiveReturnsMutator` (return 3 → return 0) | Тест дутуу | `assertEquals(3.0, gpa({85}), ...)` |
+| 44 | `PrimitiveReturnsMutator` (return 2 → return 0) | Тест дутуу | `assertEquals(2.0, gpa({75}), ...)` |
+| 48 | `PrimitiveReturnsMutator` (return 1 → return 0) | Тест дутуу | `assertEquals(1.0, gpa({65}), ...)` |
+| 51 | `ConditionalsBoundaryMutator` (gpa >= 3.8 → gpa > 3.8) | Тест дутуу | `scholarship(3.8, 15, false)` → 100 |
+| 52 | `ConditionalsBoundaryMutator` (credits >= 15 → credits > 15) | Тест дутуу | `scholarship(3.8, 15, false)` → 100 |
+| 52 | `ConditionalsBoundaryMutator` (gpa >= 3.4 → gpa > 3.4) | Тест дутуу | `scholarship(3.4, 12, false)` → 70 |
+| 52 | `RemoveConditionalMutator_ORDER_ELSE` (credits >= 12 салаа хасагдах) | Тест дутуу | `scholarship(3.4, 12, false)` → 70 |
+| 53 | `ConditionalsBoundaryMutator` (gpa >= 3.0 → gpa > 3.0) | Тест дутуу | `scholarship(3.0, 0, false)` → 50 |
+| 53 | `RemoveConditionalMutator_ORDER_IF` (gpa >= 3.0 салаа хасагдах) | Тест дутуу | `scholarship(3.0, 0, false)` → 50 |
+| 54 | `PrimitiveReturnsMutator` (return 100 → return 0) | Тест дутуу | `assertEquals(100, ...)` яг утга шалгана |
+| 54 | `PrimitiveReturnsMutator` (return 70 → return 0) | Тест дутуу | `assertEquals(70, ...)` яг утга шалгана |
+| 54 | `PrimitiveReturnsMutator` (return 50 → return 0) | Тест дутуу | `assertEquals(50, ...)` яг утга шалгана |
 
 **Ангиллын үндэслэл:**
-- **Тест дутуу:** Дээрх бүх өөрчлөлтүүд нь програмын бодит зан төлөвийг өөрчилдөг (жишээ нь, 90 оноотой хүнд "B" дүн өгөх, эсвэл тэтгэлэг 100 байх ёстой үед 0 өгөх). Анхны тестүүд нь зөвхөн "муж дотор байна уу" гэж шалгадаг байсан тул эдгээрийг барьж чадаагүй.
-- **Equivalent:** Анхны хэмжилтэд бүрэн equivalent гэж батлагдсан мутант байхгүй (эсвэл PIT-ийн built-in filter-үүд аль хэдийн хассан). Бүх амьд үлдсэн мутант нь "Тест дутуу" гэж ангилагдав.
+- Бүх 46 мутант **"Тест дутуу"** гэж ангилагдсан, учир нь эдгээр өөрчлөлт нь програмын бодит зан төлөвийг өөрчилдөг (жишээ нь, зааг утгын тэгш байдал алдагдах, буцаах утга 0 болох). Анхны тестүүд нь `assertNotNull` болон `assertTrue(муж)` ашигласан тул эдгээрийг илрүүлж чадаагүй.
+- PIT-ийн built-in filter-үүд (Trivial return vals, Equals shortcut) аль хэдийн зарим equivalent мутантыг хассан тул үлдсэн 46 нь бүгд бодит тест дутууг заасан.
 
 ---
 
@@ -82,7 +95,7 @@ Line coverage 100% байсан ч mutation coverage ердөө **27%** байс
 - **Generated:** 63 mutations
 - **Killed:** 50 (79%)
 - **Test Strength:** 79%
-- *Ажиглалт:* Assertion-уудыг яг утга болгосноор ихэнх `return value` мутантууд аглагдсан. Гэвч `changed conditional boundary` мутантууд (ConditionalsBoundaryMutator: 9 survived) болон `removed conditional` мутантууд (RemoveConditionalMutator_ORDER_IF: 4 survived) хэвээр үлдсэн.
+- *Ажиглалт:* Assertion-уудыг яг утга болгосноор ихэнх `return value` мутантууд (36, 38, 40, 44, 48, 54-р мөр) аглагдсан. Гэвч `ConditionalsBoundaryMutator` (boundary) мутантууд 23–27, 51–53-р мөрөнд хэвээр үлдсэн.
 
 ### B2: Зааг утгын тестүүд нэмэх
 Дараах зааг утгуудад зориулсан тестүүдийг нэмсэн:
@@ -110,15 +123,8 @@ Line coverage 100% байсан ч mutation coverage ердөө **27%** байс
 ### 4.1 Гар мутацийн туршилт
 - **Мутаци:** `ScholarshipCalculator.java`-ийн 51-р мөрөнд `if (gpa >= 3.8 && credits >= 15)` гэснийг `if (gpa > 3.8 && credits >= 15)` болгож өөрчилсөн.
 - **Үр дүн (`results/mvn-test-manual-mutant.txt`):**
- ScholarshipCalculatorTest.scholarship_boundaryValues:80 expected: <100> but was: <70>
-scholarship_boundaryValues тест унасан. Учир нь gpa=3.8, credits=15 үед 100 буцаах ёстой байсан ч, мутацилагдсан код 70 буцаасан.
-
-## Дүгнэлт: B2-ийн зааг утгын тест нь гараар хийсэн мутантыг амжилттай барьж (kill) чадсан. Дараа нь git restore src/main ашиглан мутацийг буцаасан.
-
-## 4.2 Өөрийн Equivalent мутант
-Мутант: gpa() метод дахь total += 4; гэснийг total += (4 * 1); болгож өөрчлөх (эсвэл letterGrade дахь score >= 90-ийг score >= 90.0 болгох).
-
-Тайлбар: Энэхүү өөрчлөлт нь програмын зан төлөвийг огт өөрчлөхгүй, учир нь 4 ба 4 * 1 нь математикийн хувьд ижил утгатай. Иймд ямар ч оролт өгөхөд ижил хариу буцаах тул ямар ч тест энэ мутантыг барьж чадахгүй. Ийм мутантыг зөвхөн гараар "Equivalent" гэж ангилж болно.
+  ```text
+  ScholarshipCalculatorTest.scholarship_boundaryValues:80 expected: <100> but was: <70>
 
 ## 5. Дүгнэлт
 
